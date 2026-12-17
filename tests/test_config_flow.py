@@ -80,7 +80,7 @@ async def test_user_flow_tcp(hass: HomeAssistant, controller: FakeController) ->
 async def test_user_flow_hub_id_errors(
     hass: HomeAssistant, controller: FakeController, user_input: dict, error: dict
 ) -> None:
-    """HTTP needs a controller ID of 20 or more letters, digits and underscores."""
+    """HTTP needs a controller ID of 20 or more letters, digits, underscores and hyphens."""
     result = await _start(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"port": controller.http_port, **user_input}
@@ -450,3 +450,8 @@ def test_hub_id_under_20_is_rejected() -> None:
     """Fewer than 20 characters is not a controller ID."""
     with pytest.raises(ControllerValidationError):
         validate_hub_id("E" * 19, "http")
+
+
+def test_hub_id_with_hyphen_is_accepted() -> None:
+    """Some controller IDs contain hyphens as well as underscores (issue #3)."""
+    assert validate_hub_id("Ab3_-" * 5, "http") == "Ab3_-" * 5
